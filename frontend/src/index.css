@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-canvas: #F7F5F0;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #EFECE4;
+  --color-border-subtle: #E3DFD5;
+  --color-border-strong: #CCC6B8;
+
+  --color-ink: #1D1C19;
+  --color-ink-muted: #58554E;
+  --color-ink-subtle: #7B776E;
+
+  --color-forest: #1F4E3D;
+  --color-forest-hover: #173C2E;
+  --color-forest-soft: #E8F0EC;
+
+  --color-sage: #5E7A65;
+  --color-sage-soft: #ECF2ED;
+  --color-sage-border: #C5D6C9;
+
+  --color-terracotta: #C2593F;
+  --color-terracotta-hover: #A64730;
+  --color-terracotta-soft: #FDF2EE;
+  --color-terracotta-border: #EFC4B8;
+
+  --color-amber: #B97312;
+  --color-amber-soft: #FEF6E6;
+  --color-amber-border: #F0D2A2;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href],
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes panelFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-panel-in {
+  animation: panelFadeIn 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}

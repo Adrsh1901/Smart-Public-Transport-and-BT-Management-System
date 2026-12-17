@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Check, LogOut, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import toast from "react-hot-toast";
 import {
@@ -258,7 +258,7 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            <div className="pt-2">
+            <div className="pt-2 space-y-3">
               <Button
                 type="submit"
                 variant="primary"
@@ -268,6 +268,15 @@ export default function RegisterPage() {
               >
                 {loading ? "Activating Pass..." : "Activate Passenger Pass"}
               </Button>
+              <p className="text-center text-xs text-[#58554E]">
+                Already registered?{" "}
+                <Link
+                  to="/login"
+                  className="font-semibold text-[#1F4E3D] hover:underline"
+                >
+                  Sign in here
+                </Link>
+              </p>
             </div>
           </form>
         </div>

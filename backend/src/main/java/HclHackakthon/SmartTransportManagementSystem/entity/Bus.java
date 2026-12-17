@@ -19,11 +19,15 @@ public class Bus {
 
     private String busName;
 
+    private String busType;
+
     private int totalSeats;
 
     private int availableSeats;
 
     private String departureTime;
+
+    private String arrivalTime;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "route_id", nullable = false)

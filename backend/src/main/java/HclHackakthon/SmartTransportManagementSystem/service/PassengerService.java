@@ -46,7 +46,9 @@ public class PassengerService {
                 "token", token,
                 "role", "PASSENGER",
                 "passengerId", passenger.getId(),
-                "email", passenger.getEmail()
+                "name", passenger.getName(),
+                "email", passenger.getEmail(),
+                "phone", passenger.getPhone() != null ? passenger.getPhone() : ""
         );
     }
 }

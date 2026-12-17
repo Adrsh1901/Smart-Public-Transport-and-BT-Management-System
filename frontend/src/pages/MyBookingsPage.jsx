@@ -9,10 +9,11 @@ import {
   Copy,
   Check,
   Compass,
+  LogIn,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import {
-  fetchAllBookingsThunk,
+  fetchMyBookingsThunk,
   cancelBookingThunk,
 } from "../store/slices/bookingSlice";
 import Button from "../components/ui/Button";
@@ -21,7 +22,7 @@ import Badge from "../components/ui/Badge";
 export default function MyBookingsPage() {
   const dispatch = useDispatch();
   const { currentPassenger } = useSelector((state) => state.passenger);
-  const { bookings, fetchLoading, cancelLoadingId } = useSelector(
+  const { myBookings, fetchLoading, cancelLoadingId } = useSelector(
     (state) => state.booking
   );
 
@@ -30,17 +31,10 @@ export default function MyBookingsPage() {
   const [copiedId, setCopiedId] = useState(null);
 
   useEffect(() => {
-    dispatch(fetchAllBookingsThunk());
-  }, [dispatch]);
-
-  const myBookings = currentPassenger
-    ? bookings.filter(
-        (b) =>
-          b.passengerEmail === currentPassenger.email ||
-          b.passengerId === currentPassenger.passengerId ||
-          b.passengerName === currentPassenger.name
-      )
-    : [];
+    if (currentPassenger) {
+      dispatch(fetchMyBookingsThunk());
+    }
+  }, [dispatch, currentPassenger]);
 
   const confirmedCount = myBookings.filter(
     (b) => b.status === "CONFIRMED"
@@ -50,7 +44,7 @@ export default function MyBookingsPage() {
   ).length;
   const totalSpent = myBookings
     .filter((b) => b.status === "CONFIRMED")
-    .reduce((sum, b) => sum + Number(b.fare || 0), 0);
+    .reduce((sum, b) => sum + Number(b.totalFare ?? b.fare ?? 0), 0);
 
   const visibleBookings = myBookings.filter(
     (b) => statusTab === "ALL" || b.status === statusTab
@@ -67,15 +61,14 @@ export default function MyBookingsPage() {
     const result = await dispatch(
       cancelBookingThunk({
         bookingId: booking.bookingId,
-        busName: booking.busName,
-        source: booking.source,
-        destination: booking.destination,
       })
     );
     setConfirmingId(null);
     if (cancelBookingThunk.fulfilled.match(result)) {
       toast.success(
-        `Reservation released · ${result.payload.data.availableSeats} seats now open`
+        typeof result.payload.availableSeats === "number"
+          ? `Reservation released · ${result.payload.availableSeats} seats now open`
+          : result.payload.message
       );
     } else {
       toast.error(result.payload?.message || "Cancellation failed.");
@@ -91,7 +84,7 @@ export default function MyBookingsPage() {
               Passenger Ledger
             </p>
             <h1 className="text-lg font-semibold mt-0.5">
-              Your Travel Wallet Awaits
+              Sign In to View Your Journeys
             </h1>
           </div>
           <span className="w-10 h-10 rounded-md bg-white/10 border border-white/15 flex items-center justify-center text-[#F0D2A2]">
@@ -101,15 +94,23 @@ export default function MyBookingsPage() {
 
         <div className="p-6 space-y-4 bg-[#FAF8F3]">
           <p className="text-sm text-[#58554E] leading-relaxed">
-            Activate your Passenger Pass to view upcoming departures, digital
-            boarding references, and instant seat cancellations in one place.
+            Sign in with your Passenger Pass or register a new account to view
+            upcoming departures, digital boarding references, and seat
+            cancellations.
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-1">
+            <Link
+              to="/login"
+              className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-md bg-[#1F4E3D] hover:bg-[#173C2E] text-white text-sm font-medium transition-colors"
+            >
+              <LogIn className="w-4 h-4" />
+              <span>Sign In</span>
+            </Link>
             <Link
               to="/register"
               className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-md bg-[#C2593F] border border-[#A64730] hover:bg-[#A64730] text-white text-sm font-medium transition-colors"
             >
-              <span>Activate Passenger Pass</span>
+              <span>Create Passenger Pass</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
@@ -180,7 +181,7 @@ export default function MyBookingsPage() {
             <Button
               variant="outline"
               size="md"
-              onClick={() => dispatch(fetchAllBookingsThunk())}
+              onClick={() => dispatch(fetchMyBookingsThunk())}
               className="bg-white/95 border-transparent hover:bg-white text-[#173C2E]"
             >
               <RefreshCw
@@ -301,6 +302,7 @@ export default function MyBookingsPage() {
                   </h2>
                   <p className="text-xs text-[#58554E]">
                     Coach: <span className="font-medium">{booking.busName}</span>
+                    {booking.departureTime ? ` · ${booking.departureTime}` : ""}
                   </p>
                 </div>
 
@@ -311,7 +313,9 @@ export default function MyBookingsPage() {
                         Seat
                       </p>
                       <p className="font-mono text-sm font-semibold text-[#1D1C19] tabular-nums">
-                        #{booking.seatNumber}
+                        {booking.seatNumber
+                          ? `#${booking.seatNumber}`
+                          : `${booking.seatsBooked}`}
                       </p>
                     </div>
                     <div className="bg-[#FEF6E6] border border-[#F0D2A2] rounded-md px-3 py-1.5 text-center min-w-[74px]">
@@ -319,7 +323,7 @@ export default function MyBookingsPage() {
                         Fare
                       </p>
                       <p className="font-mono text-sm font-semibold text-[#1D1C19] tabular-nums">
-                        ₹{booking.fare}
+                        ₹{booking.totalFare ?? booking.fare}
                       </p>
                     </div>
                   </div>

@@ -123,13 +123,15 @@ export default function ConfirmationModal({ booking, onClose }) {
             <div>
               <p className="text-[11px] text-[#7B776E]">Seat Number</p>
               <p className="font-mono font-semibold text-[#1D1C19] mt-0.5 tabular-nums">
-                #{booking.seatNumber}
+                {booking.seatNumber
+                  ? `#${booking.seatNumber}`
+                  : `${booking.seatsBooked} seat(s)`}
               </p>
             </div>
             <div>
               <p className="text-[11px] text-[#7B776E]">Fare Paid</p>
               <p className="font-mono font-semibold text-[#1F4E3D] mt-0.5 tabular-nums">
-                ₹{booking.fare}
+                ₹{booking.totalFare ?? booking.fare}
               </p>
             </div>
           </div>

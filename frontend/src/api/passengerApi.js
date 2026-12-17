@@ -2,7 +2,9 @@ import axiosClient from "./axiosClient";
 import { ENDPOINTS } from "./endpoints";
 
 export const passengerApi = {
-  // POST /api/passengers
   registerPassenger: (payload) =>
-    axiosClient.post(ENDPOINTS.PASSENGERS, payload),
+    axiosClient.post(ENDPOINTS.PASSENGER_REGISTER, payload),
+
+  loginPassenger: (payload) =>
+    axiosClient.post(ENDPOINTS.PASSENGER_LOGIN, payload),
 };

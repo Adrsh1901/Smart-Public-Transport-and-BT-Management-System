@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import Navbar from "./components/Navbar";
 import HomePage from "./pages/HomePage";
+import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import MyBookingsPage from "./pages/MyBookingsPage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
@@ -30,6 +31,7 @@ export default function App() {
         <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-9">
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/my-bookings" element={<MyBookingsPage />} />
             <Route path="/admin" element={<AdminDashboardPage />} />

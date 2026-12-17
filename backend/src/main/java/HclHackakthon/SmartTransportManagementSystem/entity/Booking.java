@@ -25,6 +25,10 @@ public class Booking {
 
     private int seatsBooked;
 
+    private Integer seatNumber;
+
+    private String confirmationId;
+
     private double totalFare;
 
     private LocalDateTime bookingTime;

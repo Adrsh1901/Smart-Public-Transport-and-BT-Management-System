@@ -5,9 +5,11 @@ import HclHackakthon.SmartTransportManagementSystem.entity.Booking;
 import HclHackakthon.SmartTransportManagementSystem.service.BookingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/bookings")
@@ -16,27 +18,47 @@ public class BookingController {
 
     private final BookingService bookingService;
 
-    // 7. POST /api/bookings
+    // POST /api/bookings
     @PostMapping
-    public ResponseEntity<Booking> bookSeats(@RequestBody BookingRequest request) {
-        return ResponseEntity.ok(bookingService.bookSeats(request));
+    public ResponseEntity<Booking> bookSeats(
+            @RequestBody BookingRequest request,
+            Authentication authentication) {
+        return ResponseEntity.ok(bookingService.bookSeats(request, authentication));
     }
 
-    // 8. DELETE /api/bookings/{id}
+    // DELETE /api/bookings/{id}
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> cancelBooking(@PathVariable Long id) {
-        return ResponseEntity.ok(bookingService.cancelBooking(id));
+    public ResponseEntity<Map<String, Object>> cancelBooking(
+            @PathVariable Long id,
+            Authentication authentication) {
+        return ResponseEntity.ok(bookingService.cancelBooking(id, authentication));
     }
 
-    // 9. GET /api/bookings
+    // GET /api/bookings (Admin only)
     @GetMapping
     public ResponseEntity<List<Booking>> getAllBookings() {
         return ResponseEntity.ok(bookingService.getAllBookings());
     }
 
-    // 10. GET /api/bookings/{id}
+    // GET /api/bookings/my (Current logged-in passenger)
+    @GetMapping("/my")
+    public ResponseEntity<List<Booking>> getMyBookings(Authentication authentication) {
+        return ResponseEntity.ok(bookingService.getMyBookings(authentication));
+    }
+
+    // GET /api/bookings/passenger/{passengerId}
+    @GetMapping("/passenger/{passengerId}")
+    public ResponseEntity<List<Booking>> getBookingsByPassenger(
+            @PathVariable Long passengerId,
+            Authentication authentication) {
+        return ResponseEntity.ok(bookingService.getBookingsByPassengerId(passengerId, authentication));
+    }
+
+    // GET /api/bookings/{id}
     @GetMapping("/{id}")
-    public ResponseEntity<Booking> getBookingById(@PathVariable Long id) {
-        return ResponseEntity.ok(bookingService.getBookingById(id));
+    public ResponseEntity<Booking> getBookingById(
+            @PathVariable Long id,
+            Authentication authentication) {
+        return ResponseEntity.ok(bookingService.getBookingById(id, authentication));
     }
 }

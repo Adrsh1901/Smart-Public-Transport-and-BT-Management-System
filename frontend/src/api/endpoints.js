@@ -1,8 +1,18 @@
 export const ENDPOINTS = {
   PASSENGERS: "/passengers",
+  PASSENGER_REGISTER: "/passengers/register",
+  PASSENGER_LOGIN: "/passengers/login",
+  ADMIN_LOGIN: "/admin/login",
+  ADMIN_STATS: "/admin/stats",
+  ADMIN_PASSENGERS: "/admin/passengers",
   BUSES: "/buses",
   BUS_SEARCH: "/buses/search",
+  BUS_BOOKED_SEATS: (busId) => `/buses/${busId}/booked-seats`,
+  BUS_DELETE: (id) => `/buses/${id}`,
   ROUTES: "/routes",
+  ROUTE_DELETE: (id) => `/routes/${id}`,
   BOOKINGS: "/bookings",
+  MY_BOOKINGS: "/bookings/my",
+  BOOKINGS_BY_PASSENGER: (passengerId) => `/bookings/passenger/${passengerId}`,
   CANCEL_BOOKING: (id) => `/bookings/${id}`,
 };

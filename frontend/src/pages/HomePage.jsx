@@ -10,11 +10,14 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import { searchBusesThunk, setSearchFilters } from "../store/slices/busSlice";
 import {
-  clearLastConfirmedBooking,
-  fetchAllBookingsThunk,
-} from "../store/slices/bookingSlice";
+  searchBusesThunk,
+  fetchAllBusesThunk,
+  fetchBookedSeatsThunk,
+  clearSearchResults,
+  setSearchFilters,
+} from "../store/slices/busSlice";
+import { clearLastConfirmedBooking } from "../store/slices/bookingSlice";
 import BusCard from "../components/BusCard";
 import SeatBookingModal from "../components/SeatBookingModal";
 import ConfirmationModal from "../components/ConfirmationModal";
@@ -30,14 +33,24 @@ const POPULAR_ROUTES = [
 
 export default function HomePage() {
   const dispatch = useDispatch();
-  const { searchResults, searchFilters, searchLoading, hasSearched, error } =
-    useSelector((state) => state.bus);
+  const {
+    buses,
+    searchResults,
+    searchFilters,
+    searchLoading,
+    hasSearched,
+    error,
+  } = useSelector((state) => state.bus);
   const { lastConfirmedBooking } = useSelector((state) => state.booking);
 
   const [selectedBus, setSelectedBus] = useState(null);
   const [swapRotated, setSwapRotated] = useState(false);
   const [typeFilter, setTypeFilter] = useState("ALL");
   const [sortBy, setSortBy] = useState("DEPARTURE");
+
+  useEffect(() => {
+    dispatch(fetchAllBusesThunk());
+  }, [dispatch]);
 
   useEffect(() => {
     if (!hasSearched || !searchFilters.source || !searchFilters.destination) {
@@ -90,15 +103,16 @@ export default function HomePage() {
   };
 
   const handleOpenSeatModal = (bus) => {
-    dispatch(fetchAllBookingsThunk());
+    dispatch(fetchBookedSeatsThunk(bus.busId));
     setSelectedBus(bus);
   };
 
-  const acCount = searchResults.filter((b) => b.busType === "AC").length;
-  const nonAcCount = searchResults.filter((b) => b.busType !== "AC").length;
+  const activeList = hasSearched ? searchResults : buses;
+  const acCount = activeList.filter((b) => b.busType === "AC").length;
+  const nonAcCount = activeList.filter((b) => b.busType !== "AC").length;
 
   const visibleResults = useMemo(() => {
-    const filtered = searchResults.filter((bus) => {
+    const filtered = activeList.filter((bus) => {
       if (typeFilter === "AC") return bus.busType === "AC";
       if (typeFilter === "NON_AC") return bus.busType !== "AC";
       return true;
@@ -109,9 +123,11 @@ export default function HomePage() {
       if (sortBy === "SEATS_DESC") {
         return Number(b.availableSeats) - Number(a.availableSeats);
       }
-      return new Date(a.departureTime) - new Date(b.departureTime);
+      return String(a.departureTime || "").localeCompare(
+        String(b.departureTime || "")
+      );
     });
-  }, [searchResults, typeFilter, sortBy]);
+  }, [activeList, typeFilter, sortBy]);
 
   return (
     <div className="space-y-8">
@@ -300,12 +316,12 @@ export default function HomePage() {
         </section>
       )}
 
-      {hasSearched && (
+      {(hasSearched || buses.length > 0) && (
         <section className="space-y-3 animate-panel-in">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <h2 className="text-base font-semibold text-[#1D1C19]">
-                Available Departures
+                {hasSearched ? "Available Departures" : "All Scheduled Coaches"}
               </h2>
               <span className="font-mono text-xs px-2 py-0.5 rounded bg-[#E8F0EC] text-[#173C2E] border border-[#C5D6C9] tabular-nums">
                 {visibleResults.length}
@@ -313,11 +329,11 @@ export default function HomePage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {searchResults.length > 0 && (
+              {activeList.length > 0 && (
                 <>
                   <div className="inline-flex items-center rounded-md border border-[#DDD8CC] bg-white p-0.5 text-xs">
                     {[
-                      { id: "ALL", label: `All (${searchResults.length})` },
+                      { id: "ALL", label: `All (${activeList.length})` },
                       { id: "AC", label: `AC (${acCount})` },
                       { id: "NON_AC", label: `Non-AC (${nonAcCount})` },
                     ].map((tab) => (
@@ -352,10 +368,24 @@ export default function HomePage() {
                 </>
               )}
 
+              {hasSearched && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => dispatch(clearSearchResults())}
+                >
+                  All Coaches
+                </Button>
+              )}
+
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => dispatch(searchBusesThunk(searchFilters))}
+                onClick={() =>
+                  hasSearched
+                    ? dispatch(searchBusesThunk(searchFilters))
+                    : dispatch(fetchAllBusesThunk())
+                }
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${searchLoading ? "animate-spin" : ""}`}
@@ -371,7 +401,7 @@ export default function HomePage() {
             </div>
           )}
 
-          {!searchLoading && searchResults.length === 0 && !error && (
+          {hasSearched && !searchLoading && searchResults.length === 0 && !error && (
             <div className="bg-white border border-[#DDD8CC] rounded-lg py-12 px-6 text-center space-y-2">
               <BusIcon className="w-6 h-6 mx-auto text-[#C2593F]" />
               <p className="text-sm font-semibold text-[#1D1C19]">
@@ -381,17 +411,13 @@ export default function HomePage() {
                 No departures found for{" "}
                 <span className="font-medium text-[#1D1C19]">
                   {searchFilters.source} → {searchFilters.destination}
-                </span>{" "}
-                on{" "}
-                <span className="font-mono text-[#1D1C19]">
-                  {searchFilters.date}
                 </span>
-                . Try a quick corridor above or select another date.
+                . Try a quick corridor above or check all coaches.
               </p>
             </div>
           )}
 
-          {searchResults.length > 0 && visibleResults.length === 0 && (
+          {activeList.length > 0 && visibleResults.length === 0 && (
             <div className="bg-white border border-[#DDD8CC] rounded-lg py-8 px-6 text-center space-y-2">
               <p className="text-sm font-medium text-[#1D1C19]">
                 No coaches match the selected class filter.

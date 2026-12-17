@@ -6,7 +6,9 @@ import lombok.Data;
 public class BusRequest {
     private String busNumber;
     private String busName;
+    private String busType;
     private int totalSeats;
     private String departureTime;
+    private String arrivalTime;
     private Long routeId;
 }

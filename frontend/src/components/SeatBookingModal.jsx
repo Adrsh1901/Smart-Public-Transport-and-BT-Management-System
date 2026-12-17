@@ -7,6 +7,7 @@ import {
   createBookingThunk,
   clearBookingFeedback,
 } from "../store/slices/bookingSlice";
+import { fetchBookedSeatsThunk } from "../store/slices/busSlice";
 import Button from "./ui/Button";
 import Badge from "./ui/Badge";
 
@@ -20,15 +21,15 @@ export default function SeatBookingModal({ bus, onClose }) {
   const navigate = useNavigate();
 
   const { currentPassenger } = useSelector((state) => state.passenger);
-  const { bookings, bookLoading, error } = useSelector(
-    (state) => state.booking
-  );
+  const { bookLoading, error } = useSelector((state) => state.booking);
+  const { bookedSeatsByBusId } = useSelector((state) => state.bus);
 
   const [selectedSeat, setSelectedSeat] = useState(null);
   const [hoveredSeat, setHoveredSeat] = useState(null);
 
   useEffect(() => {
     dispatch(clearBookingFeedback());
+    dispatch(fetchBookedSeatsThunk(bus.busId));
     const handleKeyDown = (e) => {
       if (e.key === "Escape") onClose();
     };
@@ -37,26 +38,17 @@ export default function SeatBookingModal({ bus, onClose }) {
       window.removeEventListener("keydown", handleKeyDown);
       dispatch(clearBookingFeedback());
     };
-  }, [dispatch, onClose]);
+  }, [dispatch, bus.busId, onClose]);
 
   const knownBookedSeats = useMemo(() => {
-    const set = new Set();
-    bookings.forEach((b) => {
-      if (
-        b.status === "CONFIRMED" &&
-        b.busName === bus.busName &&
-        b.source === bus.source &&
-        b.destination === bus.destination
-      ) {
-        set.add(Number(b.seatNumber));
-      }
-    });
-    return set;
-  }, [bookings, bus]);
+    const list = bookedSeatsByBusId[bus.busId] || [];
+    return new Set(list.map(Number));
+  }, [bookedSeatsByBusId, bus.busId]);
 
+  const totalSeats = bus.totalSeats || 40;
   const seats = useMemo(
-    () => Array.from({ length: bus.totalSeats }, (_, i) => i + 1),
-    [bus.totalSeats]
+    () => Array.from({ length: totalSeats }, (_, i) => i + 1),
+    [totalSeats]
   );
 
   const pickNextSeat = (preferredPosition) => {
@@ -74,9 +66,9 @@ export default function SeatBookingModal({ bus, onClose }) {
 
   const handleConfirmBooking = async () => {
     if (!currentPassenger) {
-      toast.error("Please register as a passenger first.");
+      toast.error("Please sign in as a passenger first.");
       onClose();
-      navigate("/register");
+      navigate("/login");
       return;
     }
 
@@ -88,13 +80,14 @@ export default function SeatBookingModal({ bus, onClose }) {
     const result = await dispatch(
       createBookingThunk({
         passengerId: currentPassenger.passengerId,
-        routeId: bus.routeId,
+        busId: bus.busId,
+        seatsBooked: 1,
         seatNumber: selectedSeat,
       })
     );
 
     if (createBookingThunk.fulfilled.match(result)) {
-      toast.success(result.payload.message || "Booking confirmed!");
+      toast.success("Seat booked! Boarding reference issued.");
       onClose();
     } else {
       toast.error(result.payload?.message || "Failed to book seat.");
@@ -148,7 +141,7 @@ export default function SeatBookingModal({ bus, onClose }) {
             <div className="flex items-start gap-2.5 p-3 rounded-md bg-[#FEF6E6] border border-[#F0D2A2] text-[#7B4B08] text-xs leading-relaxed">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#B97312]" />
               <p>
-                No active passenger session found. Register first so your{" "}
+                Sign in or register a Passenger Pass first so your{" "}
                 <strong className="font-semibold">Passenger ID</strong> is
                 linked to this ticket.
               </p>

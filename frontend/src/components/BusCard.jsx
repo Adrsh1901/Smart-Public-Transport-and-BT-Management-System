@@ -78,7 +78,7 @@ export default function BusCard({ bus, onSelectSeat }) {
 
           <div className="min-w-[84px]">
             <p className="text-lg font-semibold text-[#1D1C19] tabular-nums leading-tight">
-              {formatTime(bus.arrivalTime)}
+              {bus.arrivalTime ? formatTime(bus.arrivalTime) : "Direct"}
             </p>
             <p className="text-xs font-medium text-[#58554E] mt-0.5">
               {bus.destination}

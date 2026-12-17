@@ -8,10 +8,27 @@ const axiosClient = axios.create({
   timeout: 15000,
 });
 
-// Request interceptor: attaches JWT automatically when auth is enabled
+const isAdminRequest = (config) => {
+  const url = config.url || "";
+  const method = (config.method || "get").toLowerCase();
+
+  if (url.startsWith("/admin/") && !url.startsWith("/admin/login")) return true;
+  if (url === "/bookings" && method === "get") return true;
+  if ((url.startsWith("/buses") || url.startsWith("/routes")) && (method === "post" || method === "delete")) {
+    return true;
+  }
+  return false;
+};
+
 axiosClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem("smartbus_token");
+    const adminToken = localStorage.getItem("smartbus_admin_token");
+    const passengerToken = localStorage.getItem("smartbus_passenger_token");
+
+    const token = isAdminRequest(config)
+      ? adminToken
+      : passengerToken || adminToken;
+
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -20,7 +37,6 @@ axiosClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor: unwraps backend envelope & normalizes error payloads
 axiosClient.interceptors.response.use(
   (response) => response.data,
   (error) => {
@@ -34,7 +50,7 @@ axiosClient.interceptors.response.use(
     } else if (status === 401) {
       fallbackMessage = "Unauthorized access. Please log in.";
     } else if (status === 403) {
-      fallbackMessage = "Access denied. Admin privileges required.";
+      fallbackMessage = "Access denied. Insufficient permissions.";
     }
 
     return Promise.reject({

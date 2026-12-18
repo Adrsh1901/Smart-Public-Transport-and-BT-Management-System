@@ -175,7 +175,7 @@ export default function RegisterPage() {
                 type="text"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                placeholder="Adarsh Yadav"
+                placeholder="Enter your name"
               />
             </div>
 
@@ -187,7 +187,7 @@ export default function RegisterPage() {
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                placeholder="adarsh@gmail.com"
+                placeholder="example@gmail.com"
               />
             </div>
 
